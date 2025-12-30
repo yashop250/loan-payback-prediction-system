@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan Payback Prediction System</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-image: url('images/dollarprediction.jpeg');  /* ← ADD YOUR IMAGE HERE */
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    padding: 20px; 
+    min-height: 100vh;
+    position: relative;
+}
+
+/* Optional: Add dark overlay for better readability */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);  /* Dark overlay */
+    z-index: -1;
+}
+
+.container { 
+    max-width: 900px; 
+    margin: auto; 
+    background: white; 
+    padding: 40px; 
+    border-radius: 15px; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+h1 { 
+    text-align: center;
+    margin-bottom: 30px; 
+    color: #00897b;
+    font-size: 2em;
+}
+
+h2 {
+    color: #4a5568;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+h3 {
+    color: #555;
+    margin-bottom: 20px;
+}
+
+/* Login/Register Forms */
+.auth-container {
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+input, select { 
+    width: 100%; 
+    padding: 12px; 
+    margin-bottom: 15px;
+    border-radius: 5px; 
+    border: 1px solid #ccc;
+    font-size: 14px;
+    transition: border 0.3s;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #00897b;
+}
+
+button { 
+    padding: 12px 20px; 
+    background: #00897b; 
+    color: white; 
+    border: none; 
+    border-radius: 5px; 
+    cursor: pointer; 
+    margin-top: 5px;
+    width: 100%;
+    font-size: 16px;
+    transition: background 0.3s;
+    font-weight: 600;
+}
+
+button:hover {
+    background: #00695c;
+}
+
+button.secondary {
+    background: #eee;
+    color: #333;
+    margin-top: 10px;
+    font-weight: 500;
+}
+
+button.secondary:hover {
+    background: #ddd;
+}
+
+button.download-btn {
+    background: #2196F3;
+    margin-top: 10px;
+}
+
+button.download-btn:hover {
+    background: #1976D2;
+}
+
+button.export-btn {
+    background: #FF9800;
+    margin-top: 15px;
+}
+
+button.export-btn:hover {
+    background: #F57C00;
+}
+
+/* Dashboard */
+.dashboard-content {
+    margin-top: 20px;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.tab {
+    flex: 1;
+    padding: 15px 20px;
+    border-radius: 5px 5px 0 0;
+    cursor: pointer;
+    background: #f7fafc;
+    transition: all 0.3s;
+    text-align: center;
+    font-weight: 600;
+    color: #4a5568;
+}
+
+.tab.active {
+    background: #00897b;
+    color: white;
+}
+
+.tab-content { 
+    display: none; 
+}
+
+.tab-content.active { 
+    display: block; 
+    animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Form Layout */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #2d3748;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.help-text {
+    display: block;
+    font-size: 12px;
+    color: #718096;
+    font-weight: 400;
+    margin-top: 4px;
+}
+
+.form-group input,
+.form-group select {
+    margin-bottom: 0;
+}
+
+/* Results */
+.result { 
+    margin-top: 30px; 
+    padding: 25px; 
+    border-radius: 8px; 
+    display: none;
+    line-height: 1.8;
+}
+
+.result.success {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 2px solid #4caf50;
+}
+
+.result.error {
+    background: #ffebee;
+    color: #c62828;
+    border: 2px solid #f44336;
+}
+
+.result strong {
+    display: block;
+    margin-bottom: 10px;
+}
+
+/* Batch Results */
+.batch-summary {
+    background: #f0f9ff;
+    padding: 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+    border-left: 4px solid #2196F3;
+}
+
+.batch-summary-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.stat-box {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.stat-number {
+    font-size: 2em;
+    font-weight: bold;
+    color: #00897b;
+}
+
+.stat-label {
+    font-size: 0.9em;
+    color: #666;
+    margin-top: 5px;
+}
+
+/* Welcome Message */
+#welcomeMsg {
+    color: #00897b;
+    font-size: 1.5em;
+    margin-bottom: 20px;
+}
+
+/* Hide auth forms initially */
+#register, #forgot {
+    display: none;
+}
+
+.info-box {
+    background: #E3F2FD;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border-left: 4px solid #2196F3;
+}
+
+.info-box p {
+    margin: 5px 0;
+    color: #1565C0;
+    font-size: 14px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🏦 Loan Payback Prediction System</h1>
+
+<!-- LOGIN FORM -->
+<div id="login" class="auth-container">
+<h2>Login to Your Account</h2>
+<form id="loginForm">
+    <input type="email" name="email" placeholder="Email Address" required>
+    <input type="password" name="password" placeholder="Password" required>
+    <button type="submit">Login</button>
+</form>
+<button class="secondary" onclick="showRegister()">Don't have an account? Register</button>
+<button class="secondary" onclick="showForgot()">Forgot Password?</button>
+</div>
+
+<!-- REGISTER FORM -->
+<div id="register" class="auth-container">
+<h2>Create New Account</h2>
+<form id="registerForm">
+    <input type="text" name="name" placeholder="Full Name" required>
+    <input type="email" name="email" placeholder="Email Address" required>
+    <input type="password" name="password" placeholder="Password (min 6 characters)" required minlength="6">
+    <button type="submit">Register</button>
+</form>
+<button class="secondary" onclick="showLogin()">Already have an account? Login</button>
+</div>
+
+<!-- FORGOT PASSWORD FORM -->
+<div id="forgot" class="auth-container">
+<h2>Reset Your Password</h2>
+<form id="forgotForm">
+    <input type="email" name="email" placeholder="Email Address" required>
+    <button type="submit">Send Reset Link</button>
+</form>
+<button class="secondary" onclick="showLogin()">Back to Login</button>
+</div>
+
+<!-- PREDICTION DASHBOARD -->
+<div id="dashboard" class="tab-content">
+<h1 id="welcomeMsg">Welcome!</h1>
+
+<div class="dashboard-content">
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('single')">Single Prediction</div>
+        <div class="tab" onclick="switchTab('batch')">Batch Prediction</div>
+    </div>
+    
+    <!-- SINGLE PREDICTION TAB -->
+    <div id="single-tab" class="tab-content active">
+        <h2>Single Loan Application</h2>
+        <form id="singleForm">
+            <div class="form-row">
+                <!-- Left Column -->
+                <div>
+                    <div class="form-group">
+                        <label for="name">Full Name
+                            <span class="help-text">Enter applicant's full name</span>
+                        </label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="credit_score">Credit Score
+                            <span class="help-text">Credit rating (300-850)</span>
+                        </label>
+                        <input type="number" id="credit_score" name="credit_score" required min="300" max="850">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="annual_income">Annual Income (RWF)
+                            <span class="help-text">Yearly income</span>
+                        </label>
+                        <input type="number" id="annual_income" name="annual_income" required min="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loan_amount">Loan Amount (RWF)
+                            <span class="help-text">Requested loan amount</span>
+                        </label>
+                        <input type="number" id="loan_amount" name="loan_amount" required min="1000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="interest_rate">Interest Rate (%)
+                            <span class="help-text">Annual interest rate</span>
+                        </label>
+                        <input type="number" id="interest_rate" name="interest_rate" required min="0" max="30" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="debt_to_income_ratio">Debt-to-Income Ratio
+                            <span class="help-text">Monthly debt / monthly income</span>
+                        </label>
+                        <input type="number" id="debt_to_income_ratio" name="debt_to_income_ratio" required min="0" max="1" step="0.01" value="0.25">
+                    </div>
+                </div>
+                
+                <!-- Right Column -->
+                <div>
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">Choose gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="marital_status">Marital Status</label>
+                        <select id="marital_status" name="marital_status" required>
+                            <option value="">Choose status</option>
+                            <option value="Single">Single</option>
+                            <option value="Married">Married</option>
+                            <option value="Divorced">Divorced</option>
+                            <option value="Widowed">Widowed</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="education_level">Education Level</label>
+                        <select id="education_level" name="education_level" required>
+                            <option value="">Choose education level</option>
+                            <option value="High School">High School</option>
+                            <option value="Associate">Associate Degree</option>
+                            <option value="Bachelor">Bachelor's Degree</option>
+                            <option value="Master">Master's Degree</option>
+                            <option value="PhD">PhD</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="employment_status">Employment Status</label>
+                        <select id="employment_status" name="employment_status" required>
+                            <option value="">Choose employment status</option>
+                            <option value="Employed">Employed</option>
+                            <option value="Self-employed">Self-employed</option>
+                            <option value="Unemployed">Unemployed</option>
+                            <option value="Part-time">Part-time</option>
+                            <option value="Retired">Retired</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loan_purpose">Loan Purpose</label>
+                        <select id="loan_purpose" name="loan_purpose" required>
+                            <option value="">Choose loan purpose</option>
+                            <option value="Business">Business</option>
+                            <option value="Education">Education</option>
+                            <option value="Home Improvement">Home Improvement</option>
+                            <option value="Debt Consolidation">Debt Consolidation</option>
+                            <option value="Medical">Medical</option>
+                            <option value="Car Purchase">Car Purchase</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="grade_subgrade">Grade/Subgrade
+                            <span class="help-text">Loan grade (e.g., A1, B2, C3)</span>
+                        </label>
+                        <select id="grade_subgrade" name="grade_subgrade" required>
+                            <option value="">Choose grade</option>
+                            <option value="A1">A1 - Excellent</option>
+                            <option value="A2">A2 - Excellent</option>
+                            <option value="B1">B1 - Very Good</option>
+                            <option value="B2">B2 - Very Good</option>
+                            <option value="C1">C1 - Good</option>
+                            <option value="C2">C2 - Good</option>
+                            <option value="D1">D1 - Fair</option>
+                            <option value="D2">D2 - Fair</option>
+                            <option value="E1">E1 - Poor</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit">🔮 Predict Loan Payback</button>
+        </form>
+        
+        <div id="singleResult" class="result"></div>
+    </div>
+    
+    <!-- BATCH PREDICTION TAB -->
+    <div id="batch-tab" class="tab-content">
+        <h2>Batch Prediction (CSV Upload)</h2>
+        
+        <div style="max-width: 500px; margin: 0 auto;">
+            <input type="file" id="fileInput" accept=".csv" style="margin-bottom: 15px;">
+            <button onclick="processBatchFile()">📤 Upload & Predict</button>
+            <button class="download-btn" onclick="downloadSampleCSV()">📥 Download Sample CSV</button>
+        </div>
+        
+        <div id="batchResults" style="margin-top: 30px;"></div>
+    </div>
+</div>
+
+</div>
+</div>
+
+<script>
+let currentUser = null;
+let batchResultsData = [];
+
+// Form toggle functions
+function showRegister() {
+    document.getElementById('login').style.display='none';
+    document.getElementById('register').style.display='block';
+    document.getElementById('forgot').style.display='none';
+}
+
+function showForgot() {
+    document.getElementById('login').style.display='none';
+    document.getElementById('register').style.display='none';
+    document.getElementById('forgot').style.display='block';
+}
+
+function showLogin() {
+    document.getElementById('register').style.display='none';
+    document.getElementById('forgot').style.display='none';
+    document.getElementById('login').style.display='block';
+}
+
+// Dashboard tabs
+function switchTab(tabName) {
+    document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.dashboard-content > .tab-content').forEach(c => c.classList.remove('active'));
+    
+    event.target.classList.add('active');
+    document.getElementById(tabName + '-tab').classList.add('active');
+}
+
+// Download Sample CSV
+function downloadSampleCSV() {
+    const csvContent = `name,annual_income,debt_to_income_ratio,credit_score,loan_amount,interest_rate,gender,marital_status,education_level,employment_status,loan_purpose,grade_subgrade
+Patrick Kalisa,5000000,0.35,720,2000000,8.5,Male,Married,Bachelor,Employed,Business,A2
+Marie Uwase,4500000,0.42,680,1500000,10.2,Female,Single,Master,Employed,Education,B1
+Jean Nkusi,6200000,0.28,750,2500000,7.8,Male,Married,Bachelor,Self-employed,Home Improvement,A1
+Sarah Mukamana,3800000,0.55,590,1000000,14.5,Female,Divorced,Associate,Unemployed,Medical,C2
+David Mugisha,7100000,0.22,780,3000000,6.9,Male,Single,Master,Employed,Debt Consolidation,A1`;
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'loan_batch_sample.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    
+    alert('Sample CSV file downloaded! You can use this as a template.');
+}
+
+// Export Batch Results to CSV
+function exportBatchResults() {
+    if (batchResultsData.length === 0) {
+        alert('No results to export!');
+        return;
+    }
+    
+    const headers = Object.keys(batchResultsData[0]).join(',');
+    const rows = batchResultsData.map(obj => Object.values(obj).join(',')).join('\n');
+    const csvContent = headers + '\n' + rows;
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `batch_predictions_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    
+    alert('Results exported successfully!');
+}
+
+// LOGIN
+document.getElementById('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    
+    try {
+        const res = await fetch('http://localhost:5000/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        
+        if(res.status === 200){
+            currentUser = result.username;
+            document.getElementById('welcomeMsg').textContent = `Welcome, ${result.username}!`;
+            alert(result.message);
+            document.getElementById('login').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+        } else {
+            alert(result.error);
+        }
+    } catch(error) {
+        alert('Cannot connect to server. Make sure Flask is running on port 5000!');
+        console.error(error);
+    }
+});
+
+// REGISTER
+document.getElementById('registerForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    
+    try {
+        const res = await fetch('http://localhost:5000/register', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        alert(result.message || result.error);
+        
+        if(res.status === 201) {
+            showLogin();
+            document.getElementById('registerForm').reset();
+        }
+    } catch(error) {
+        alert('Cannot connect to server!');
+        console.error(error);
+    }
+});
+
+// FORGOT PASSWORD
+document.getElementById('forgotForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    alert("Password reset functionality will be implemented soon. Please contact support.");
+    showLogin();
+});
+
+// SINGLE PREDICTION
+document.getElementById('singleForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const data = {};
+    
+    formData.forEach((value, key) => {
+        if (['annual_income', 'debt_to_income_ratio', 'credit_score', 'loan_amount', 'interest_rate'].includes(key)) {
+            data[key] = parseFloat(value);
+        } else {
+            data[key] = value;
+        }
+    });
+    
+    console.log('Sending prediction data:', data);
+    
+    const output = document.getElementById('singleResult');
+    
+    try {
+        const res = await fetch('http://localhost:5000/predict/single', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        
+        const result = await res.json();
+        console.log('Prediction result:', result);
+        
+        if (res.status === 200) {
+            output.style.display = 'block';
+            output.className = 'result success';
+            output.innerHTML = `
+                <strong style="font-size: 1.2em;">✅ Prediction Complete</strong>
+                <hr style="margin: 15px 0; border: none; border-top: 1px solid #4caf50;">
+                <strong>Applicant:</strong> ${data.name}<br>
+                <strong>Credit Score:</strong> ${data.credit_score}<br>
+                <strong>Loan Amount:</strong> ${data.loan_amount.toLocaleString()} RWF<br>
+                <strong>Annual Income:</strong> ${data.annual_income.toLocaleString()} RWF<br>
+                <hr style="margin: 15px 0; border: none; border-top: 1px solid #4caf50;">
+                <div style="text-align: center; margin: 20px 0;">
+                    <div style="font-size: 1.5em; font-weight: bold; color: ${result.prediction === 'Will Pay' ? '#2e7d32' : '#c62828'};">
+                        ${result.prediction.toUpperCase()}
+                    </div>
+                </div>
+                <strong>Probability of Paying Back:</strong> 
+                <div style="background: #2e7d32; color: white; padding: 8px; border-radius: 5px; margin: 5px 0;">
+                    ${(result.probability_paid_back * 100).toFixed(1)}%
+                </div>
+                <strong>Probability of NOT Paying Back:</strong> 
+                <div style="background: #c62828; color: white; padding: 8px; border-radius: 5px; margin: 5px 0;">
+                    ${(result.probability_not_paid_back * 100).toFixed(1)}%
+                </div>
+            `;
+            
+            output.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+        } else {
+            output.style.display = 'block';
+            output.className = 'result error';
+            output.innerHTML = `<strong>❌ Error:</strong> ${result.error || 'Prediction failed'}`;
+        }
+    } catch (error) {
+        output.style.display = 'block';
+        output.className = 'result error';
+        output.innerHTML = `<strong>❌ Connection Error:</strong> Cannot connect to Flask backend. Make sure it's running on port 5000.`;
+        console.error('Prediction error:', error);
+    }
+});
+
+// BATCH PREDICTION
+function processBatchFile() {
+    const fileInput = document.getElementById('fileInput');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        alert('Please select a CSV file first');
+        return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+        const text = e.target.result;
+        const rows = text.split('\n').filter(row => row.trim() !== '');
+        
+        if (rows.length < 2) {
+            alert('CSV file must have a header row and at least one data row');
+            return;
+        }
+        
+        const headers = rows[0].split(',').map(h => h.trim());
+        const data = [];
+        
+        for (let i = 1; i < rows.length; i++) {
+            const values = rows[i].split(',').map(v => v.trim());
+            const obj = {};
+            
+            headers.forEach((header, index) => {
+                const value = values[index];
+                if (['annual_income', 'debt_to_income_ratio', 'credit_score', 'loan_amount', 'interest_rate'].includes(header)) {
+                    obj[header] = parseFloat(value) || 0;
+                } else {
+                    obj[header] = value;
+                }
+            });
+            
+            data.push(obj);
+        }
+        
+        try {
+            const res = await fetch('http://localhost:5000/predict/batch', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            
+            const results = await res.json();
+            batchResultsData = results;
+            
+            // Calculate statistics
+            const totalRecords = results.length;
+            const willPay = results.filter(r => r.prediction === 'Will Pay').length;
+            const willNotPay = totalRecords - willPay;
+            const avgProbPaid = (results.reduce((sum, r) => sum + r.probability_paid_back, 0) / totalRecords * 100).toFixed(1);
+            
+            const resultsDiv = document.getElementById('batchResults');
+            resultsDiv.innerHTML = `
+                <div class="batch-summary">
+                    <h3 style="color: #00897b; margin-bottom: 15px;">📊 Batch Prediction Summary</h3>
+                    <div class="batch-summary-stats">
+                        <div class="stat-box">
+                            <div class="stat-number">${totalRecords}</div>
+                            <div class="stat-label">Total Records</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number" style="color: #4caf50;">${willPay}</div>
+                            <div class="stat-label">Will Pay</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number" style="color: #f44336;">${willNotPay}</div>
+                            <div class="stat-label">Will Not Pay</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <strong>Average Payback Probability:</strong> ${avgProbPaid}%
+                    </div>
+                </div>
+                <button class="export-btn" onclick="exportBatchResults()">📥 Export Results to CSV</button>
+                <h3 style="color: #00897b; margin: 20px 0;">Individual Predictions:</h3>
+            `;
+            
+            results.forEach((result, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.style.cssText = 'background: #f7fafc; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid ' + (result.prediction === 'Will Pay' ? '#4caf50' : '#f44336');
+                itemDiv.innerHTML = `
+                    <strong>${index + 1}. ${result.name}</strong><br>
+                    <span style="display: inline-block; margin-top: 8px; padding: 5px 15px; border-radius: 20px; font-weight: bold; color: white; background: ${result.prediction === 'Will Pay' ? '#4caf50' : '#f44336'};">
+                        ${result.prediction}
+                    </span>
+                    <div style="margin-top: 10px; font-size: 14px;">
+                        <span style="color: #4caf50;">✓ Pay Back: ${(result.probability_paid_back * 100).toFixed(1)}%</span> | 
+                        <span style="color: #f44336;">✗ Not Pay: ${(result.probability_not_paid_back * 100).toFixed(1)}%</span>
+                    </div>
+                `;
+                resultsDiv.appendChild(itemDiv);
+            });
+            
+        } catch (error) {
+            alert('Batch prediction failed. Please check server connection.');
+            console.error('Batch error:', error);
+        }
+    };
+    
+    reader.readAsText(file);
+}
+</script>
+</body>
+</html>
