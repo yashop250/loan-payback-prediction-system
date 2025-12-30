@@ -1,0 +1,22 @@
+# Large datasets
+dataset/
+*.csv
+
+# Python virtual environment
+patrick/
+
+# Large model files
+backend/model.pkl
+backend/scaler.pkl
+backend/label_encoder.pkl
+backend/feature_names.pkl
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.Python
+
+# IDE
+.vscode/
+.idea/
